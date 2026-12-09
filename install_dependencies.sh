@@ -22,6 +22,10 @@ if ! command -v xdotool &> /dev/null; then
   MISSING_DEPS+=("xdotool")
 fi
 
+if ! command -v wl-copy &> /dev/null; then
+  MISSING_DEPS+=("wl-clipboard")
+fi
+
 if ! command -v arecord &> /dev/null; then
   MISSING_DEPS+=("alsa-utils")
 fi

@@ -30,7 +30,7 @@ A high-performance Linux voice dictation system using OpenAI's Whisper for speec
 
 1. **Install system dependencies**:
 ```bash
-sudo apt-get install alsa-utils xclip xdotool xbindkeys psutil
+sudo apt-get install alsa-utils xclip xdotool xbindkeys psutil wl-clipboard
 ```
 
 2. **Install Python packages** (preferably in conda environment):
@@ -85,7 +85,9 @@ Then reload: `xbindkeys --poll-rc`
 2. **Server Management**: Client checks/starts Whisper server as needed
 3. **Transcription**: Audio sent to server via Unix socket for processing
 4. **Command Generation** (terminal mode only): Transcribed text converted to terminal commands by GPT-5
-5. **Output**: Result copied to clipboard and auto-pasted with `xdotool`
+5. **Output**: On X11, the result is typed into the active window with `xdotool`. Under Wayland, GNOME blocks
+   synthetic typing, so the result is copied to the clipboard (`wl-copy`) and a notification asks you to paste it.
+   Log in with "Ubuntu on Xorg" (or set `WaylandEnable=false` in `/etc/gdm3/custom.conf`) to keep auto-typing.
 
 ## File Structure
 
@@ -93,6 +95,7 @@ Then reload: `xbindkeys --poll-rc`
 - `whisper_client.py` - Lightweight client that communicates with server
 - `process_with_gpt.py` - GPT-5 processing for voice-to-terminal command conversion
 - `toggle_dictation.sh` - Simple transcription mode script
+- `output_text.sh` - Shared helpers: types output on X11, copies it to the clipboard under Wayland
 - `toggle_dictation_append.sh` - Terminal command mode script
 - `TROUBLESHOOTING.md` - Detailed troubleshooting guide
 

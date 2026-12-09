@@ -26,10 +26,8 @@ CLIENT_SCRIPT="/home/vamsi/voice_agent/whisper_client.py"
 # GPT processing script
 GPT_SCRIPT="/home/vamsi/voice_agent/process_with_gpt.py"
 
-# Map typographic punctuation to ASCII so xdotool never has to remap a scratch keycode
-asciify() {
-    sed -e "s/[‘’ʼ]/'/g" -e 's/[“”]/"/g' -e 's/[–—]/-/g' -e 's/…/.../g' -e 's/\xC2\xA0/ /g'
-}
+# Typing (X11) or clipboard (Wayland) output
+source /home/vamsi/voice_agent/output_text.sh
 
 # Function to log messages
 log_message() {
@@ -62,14 +60,14 @@ if [ -f "$PIDFILE" ]; then
         ERROR_LOGFILE="logs/error_${TIMESTAMP}.log"
         echo "Error transcribing audio. See log for details." | tee -a "$ERROR_LOGFILE"
         echo "$TRANSCRIBED" >> "$ERROR_LOGFILE"
-        # Type the error message
-        xdotool type --delay 1 "$(printf %s "$TRANSCRIBED" | asciify)"
+        # Output the error message
+        output_text "$TRANSCRIBED"
     else
         # Transcription succeeded, now process with GPT to convert to terminal command
         [ $DEBUG -eq 1 ] && log_message "Transcribed: $TRANSCRIBED"
 
         # Capture the currently selected text (if any) for context
-        SELECTED_TEXT=$(xclip -selection primary -o 2>/dev/null)
+        SELECTED_TEXT=$(selected_text)
 
         [ $DEBUG -eq 1 ] && [ -n "$SELECTED_TEXT" ] && log_message "Selected text: $SELECTED_TEXT"
         [ $DEBUG -eq 1 ] && log_message "Converting to terminal command..."
@@ -91,8 +89,8 @@ if [ -f "$PIDFILE" ]; then
 
         [ $DEBUG -eq 1 ] && log_message "Final result: $RESULT"
 
-        # Type the result directly
-        xdotool type --delay 1 "$(printf %s "$RESULT" | asciify)"
+        # Output the result
+        output_text "$RESULT"
     fi
 
     # Clean up audio file

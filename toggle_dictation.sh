@@ -24,10 +24,8 @@ fi
 GET_PYTHON_CMD="/home/vamsi/voice_agent/get_python_cmd.sh"
 CLIENT_SCRIPT="/home/vamsi/voice_agent/whisper_client.py"
 
-# Map typographic punctuation to ASCII so xdotool never has to remap a scratch keycode
-asciify() {
-    sed -e "s/[‘’ʼ]/'/g" -e 's/[“”]/"/g' -e 's/[–—]/-/g' -e 's/…/.../g' -e 's/\xC2\xA0/ /g'
-}
+# Typing (X11) or clipboard (Wayland) output
+source /home/vamsi/voice_agent/output_text.sh
 
 # Function to log messages to both console and log file
 log_message() {
@@ -65,11 +63,11 @@ if [ -f "$PIDFILE" ]; then
         ERROR_LOGFILE="voice_agent/logs/error_${TIMESTAMP}.log"
         echo "Error transcribing audio. See log for details." | tee -a "$ERROR_LOGFILE"
         echo "$RESULT" >> "$ERROR_LOGFILE"
-        # Type the error message
-        xdotool type --delay 1 "$(printf %s "$RESULT" | asciify)"
+        # Output the error message
+        output_text "$RESULT"
     else
-        # Success - type the result directly
-        xdotool type --delay 1 "$(printf %s "$RESULT" | asciify)"
+        # Success - output the result
+        output_text "$RESULT"
     fi
 
     # Clean up audio file
