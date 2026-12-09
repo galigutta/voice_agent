@@ -37,6 +37,19 @@ dotool_type() {
     dotool_actions "$1" | dotool
 }
 
+# Collapse a repeated XKB layout list (e.g. "us,us", which IBus re-applies after resume) to a
+# single layout. Extra layout groups make xdotool remap keys and type visibly slower. Lists
+# with genuinely different layouts (e.g. "us,de") are left alone.
+collapse_duplicate_layout() {
+    local layouts first
+    layouts=$(setxkbmap -query 2>/dev/null | awk '/^layout:/ {print $2}')
+    case "$layouts" in *,*) ;; *) return 0 ;; esac
+    first=${layouts%%,*}
+    if [ -z "$(printf %s "$layouts" | tr ',' '\n' | grep -vxF "$first")" ]; then
+        setxkbmap "$first"
+    fi
+}
+
 # Type (X11, or Wayland with dotool) or copy (Wayland fallback) the given text
 output_text() {
     local text="$1"
@@ -50,6 +63,7 @@ output_text() {
             notify-send "Voice Agent Error" "Wayland session: install wl-clipboard to get dictation output"
         fi
     else
+        collapse_duplicate_layout
         xdotool type --delay 1 "$(printf %s "$text" | asciify)"
     fi
 }
