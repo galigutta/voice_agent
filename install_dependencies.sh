@@ -66,4 +66,10 @@ echo ""
 echo "2. Run the toggle_dictation.sh script to start/stop recording:"
 echo "   ./toggle_dictation.sh"
 echo ""
-echo "You may want to bind toggle_dictation.sh to a keyboard shortcut for convenience." 
+echo "You may want to bind toggle_dictation.sh to a keyboard shortcut for convenience."
+
+if ! command -v dotool &> /dev/null; then
+  echo ""
+  echo "Optional (Wayland only): install dotool so dictation can type instead of using the clipboard."
+  echo "See \"Wayland Support\" in README.md for the build steps."
+fi

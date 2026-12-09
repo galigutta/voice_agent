@@ -85,9 +85,34 @@ Then reload: `xbindkeys --poll-rc`
 2. **Server Management**: Client checks/starts Whisper server as needed
 3. **Transcription**: Audio sent to server via Unix socket for processing
 4. **Command Generation** (terminal mode only): Transcribed text converted to terminal commands by GPT-5
-5. **Output**: On X11, the result is typed into the active window with `xdotool`. Under Wayland, GNOME blocks
-   synthetic typing, so the result is copied to the clipboard (`wl-copy`) and a notification asks you to paste it.
-   Log in with "Ubuntu on Xorg" (or set `WaylandEnable=false` in `/etc/gdm3/custom.conf`) to keep auto-typing.
+5. **Output**: On X11, the result is typed into the active window with `xdotool`. Under Wayland it is typed with
+   `dotool` when available, otherwise copied to the clipboard (see [Wayland Support](#wayland-support)).
+
+## Wayland Support
+
+`xdotool` can only type into X11 windows. In a Wayland session the scripts detect this and:
+
+1. **Type with `dotool`** if it is installed and you can write to `/dev/uinput`. dotool types through a kernel
+   virtual keyboard, so it works in every window. If a `dotoold` daemon is running, output goes through `dotoolc`
+   and skips dotool's startup delay.
+2. **Otherwise copy to the clipboard** with `wl-copy` and show a notification to paste with Ctrl+V
+   (Ctrl+Shift+V in terminals). This replaces whatever was on the clipboard.
+
+dotool isn't packaged for Ubuntu 24.04, so build it from source:
+
+```bash
+sudo apt install golang-go libxkbcommon-dev scdoc
+git clone https://git.sr.ht/~geb/dotool && cd dotool
+./build.sh && sudo ./build.sh install
+sudo udevadm control --reload && sudo udevadm trigger
+sudo groupadd -f input && sudo usermod -aG input "$USER"
+```
+
+Then log out and back in (or reboot) so the `input` group applies, and check with `echo type hello | dotool`.
+Optionally run `dotoold &` at login for faster output.
+
+Note: anything running as your user can then simulate input through `/dev/uinput`. To avoid both that and the
+clipboard fallback, log in with "Ubuntu on Xorg" (or set `WaylandEnable=false` in `/etc/gdm3/custom.conf`).
 
 ## File Structure
 
@@ -95,7 +120,7 @@ Then reload: `xbindkeys --poll-rc`
 - `whisper_client.py` - Lightweight client that communicates with server
 - `process_with_gpt.py` - GPT-5 processing for voice-to-terminal command conversion
 - `toggle_dictation.sh` - Simple transcription mode script
-- `output_text.sh` - Shared helpers: types output on X11, copies it to the clipboard under Wayland
+- `output_text.sh` - Shared output helpers: xdotool on X11; dotool or the clipboard under Wayland
 - `toggle_dictation_append.sh` - Terminal command mode script
 - `TROUBLESHOOTING.md` - Detailed troubleshooting guide
 
