@@ -8,9 +8,7 @@ echo "Setting up voice agent keybindings for: $HOSTNAME_LOWER"
 
 # Determine keys based on machine type
 if [[ "$HOSTNAME_LOWER" == *"thinkpad"* ]]; then
-    # The ★ key used to send XF86Favorites, but newer kernels report it as KEY_FAVORITES
-    # (beyond X's keycode range), so only its plain F12 press reaches X
-    PRIMARY_KEY="F12"
+    PRIMARY_KEY="XF86Favorites"
     MACHINE_TYPE="ThinkPad (laptop)"
 elif [[ "$HOSTNAME_LOWER" == *"desktop"* ]]; then
     PRIMARY_KEY="Menu"
